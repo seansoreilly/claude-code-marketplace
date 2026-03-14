@@ -12,14 +12,6 @@ A curated collection of plugins for [Claude Code](https://docs.anthropic.com/en/
 
 ## Plugins
 
-### Skills
-
-| Plugin | Description | Tags |
-|--------|-------------|------|
-| [skill-generator](skills/skill-generator/) | Create new custom skills with structured templates and validation | `meta`, `productivity` |
-| [commit](skills/commit/) | Safe git commit & push with secret/PII leak prevention | `git`, `security` |
-| [review-claude-code](skills/review-claude-code/) | Analyze SDK updates and identify refactoring opportunities | `maintenance`, `sdk` |
-
 ### Commands
 
 | Plugin | Description | Tags |
@@ -30,14 +22,14 @@ A curated collection of plugins for [Claude Code](https://docs.anthropic.com/en/
 
 ### Manual (single plugin)
 
-Copy the plugin directory into your project:
+Copy the plugin into your project:
 
 ```bash
-# Install a skill
-cp -r skills/commit/.claude/skills/commit .claude/skills/
-
 # Install a command
 cp -r commands/orchestrate/.claude/commands/orchestrate.md .claude/commands/
+
+# Install a skill
+cp -r skills/<name>/.claude/skills/<name> .claude/skills/
 ```
 
 ### Using git sparse checkout (multiple plugins)
@@ -50,13 +42,12 @@ git remote add marketplace https://github.com/seansoreilly/claude-code-marketpla
 git fetch marketplace --depth=1
 
 # Checkout specific plugins
-git checkout marketplace/main -- skills/commit
 git checkout marketplace/main -- commands/orchestrate
 ```
 
 ## Creating a Plugin
 
-See the [skill-generator](skills/skill-generator/) plugin for a structured template and validation checklist for creating new skills.
+Use Claude Code's built-in [skill-creator](https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills) for creating new skills with testing and benchmarking.
 
 ### Plugin Structure
 
