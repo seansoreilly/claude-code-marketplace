@@ -1,17 +1,25 @@
 # Orchestrate
 
-Break tasks into subtasks and execute them using multiple Claude Code agents in parallel.
+Break tasks into parallel subagents with automatic 60-second status updates and stuck-agent rescue.
 
 ## What It Does
 
-1. **Plans** — Analyzes your task and breaks it into 2-6 focused subtasks, choosing the right model tier and agent type for each
-2. **Executes** — Launches independent subtasks in parallel with background agents, posts status updates every 60 seconds
-3. **Synthesizes** — Combines all results into a cohesive response
+1. **Plans** — Breaks your task into 2–6 subtasks, choosing the right model tier, agent type, and execution wave for each. Shows the plan for approval before running.
+2. **Executes** — Launches independent subtasks in parallel. Each agent writes progress to a shared state file after every significant step.
+3. **Monitors** — A `CronCreate` job fires every 60 seconds and renders a live status table showing each agent's current step. Detects agents that haven't updated in >2 minutes and flags them as stuck.
+4. **Rescues** — When a stuck agent is detected, a watchdog agent takes over, reads the partial work, and completes the task.
+5. **Synthesizes** — Combines all results, runs integration checks, and cleans up the cron monitor.
 
 ## Installation
 
+### Global (all projects)
 ```bash
-cp -r .claude/ /path/to/your/project/.claude/
+cp commands/orchestrate/.claude/commands/orchestrate.md ~/.claude/commands/
+```
+
+### Per project
+```bash
+cp commands/orchestrate/.claude/commands/orchestrate.md .claude/commands/
 ```
 
 ## Usage
@@ -22,7 +30,7 @@ cp -r .claude/ /path/to/your/project/.claude/
 
 ## Model Tiers
 
-The command picks the cheapest model that can handle each subtask:
+The plan step picks the cheapest model that can handle each subtask:
 
 | Tier | Use For | Cost |
 |------|---------|------|
@@ -40,11 +48,13 @@ The command picks the cheapest model that can handle each subtask:
 
 ## Features
 
-- **Dependency-aware** — dependent subtasks wait for their prerequisites
+- **Wave-based execution** — tasks with dependencies run after their prerequisites complete
 - **Worktree isolation** — code-writing agents work in isolated git worktrees to prevent conflicts
 - **Background execution** — independent agents run concurrently
-- **Status updates** — progress reports every 60 seconds
+- **CronCreate status monitor** — a real cron job fires every 60 seconds with a formatted status table (not just a manual check)
+- **Stuck-agent watchdog** — adaptive thresholds per expected duration; stalled agents are automatically replaced by a rescue agent
+- **Progress state files** — agents write JSON status to `/tmp/orchestrate-<session>/` after each step, giving the monitor real-time visibility
 
 ## Tags
 
-`productivity`, `agents`, `orchestration`
+`productivity`, `agents`, `orchestration`, `parallel`, `monitoring`
